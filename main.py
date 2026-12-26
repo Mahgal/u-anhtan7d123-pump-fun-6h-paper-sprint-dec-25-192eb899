@@ -284,6 +284,14 @@ def selftest():
     reserve_history["stale"] = [(0, 2 * SOL)]
     assert not inflow_ok("stale", 10_000, 3 * SOL)
     assert not inflow_ok("never-seen", 750, 5 * SOL)
+    # Second pass: drawdown discipline. Worst case if every open
+    # stake hits its -28% stop together must stay far inside the
+    # 50% drawdown gate on 10 SOL, and the hard hold must expire
+    # before a position can ride a full curve round trip.
+    worst_stop = STAKE * 5 * 28 // 100
+    assert worst_stop < SOL // 10, "stops together under 0.1 SOL"
+    assert MAX_HOLD_SLOTS <= 3600, "hard exit within ~24 minutes"
+    assert MIN_STAKE * 20 >= SOL // 5, "20 round trips stay funded"
     print("selftest ok")
 
 
